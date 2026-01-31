@@ -1,0 +1,39 @@
+<div class="chat-app">
+  <header class="chat-header">
+    <h1 class="chat-title">Real Time Chat</h1>
+    <div class="chat-you">
+      <img [src]="getAvatarUrl(username)" [alt]="username" class="chat-header-avatar" />
+      <span class="chat-you-label">You're chatting as</span>
+      <input class="chat-you-input" [(ngModel)]="username" placeholder="Your name" />
+    </div>
+  </header>
+
+  <main class="chat-messages" #messagesContainer (scroll)="onMessagesScroll()">
+    <div *ngIf="messages.length === 0" class="chat-empty">
+      No messages yet. Say something!
+    </div>
+    <div *ngFor="let msg of messages" class="chat-message-row" [class.chat-message-row--me]="isMe(msg.username)">
+      <img [src]="getAvatarUrl(msg.username)" [alt]="msg.username" class="chat-avatar" />
+      <div class="chat-message">
+        <span class="chat-message-sender">{{ isMe(msg.username) ? 'You' : msg.username }}</span>
+        <p class="chat-message-text">{{ msg.message }}</p>
+        <time *ngIf="msg.createdAt" class="chat-message-time">{{ formatMessageTime(msg.createdAt) }}</time>
+      </div>
+    </div>
+    <button *ngIf="showScrollToBottom" type="button" class="chat-scroll-to-bottom"
+            (click)="scrollToBottom()" aria-label="Scroll to bottom">
+      ↓ New messages
+    </button>
+  </main>
+
+  <div *ngIf="errorMessage" class="chat-error">{{ errorMessage }}</div>
+
+  <form (ngSubmit)="submit()" class="chat-input-bar">
+    <input class="chat-input" placeholder="Type a message…" [(ngModel)]="message"
+           name="messageInput" type="text" [disabled]="sending"
+    />
+    <button type="submit" class="chat-send" [disabled]="!message.trim() || sending">
+      {{ sending ? 'Sending…' : 'Send' }}
+    </button>
+  </form>
+</div>
